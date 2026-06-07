@@ -1,1 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>タイムレコーダー</title>
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="mobile-web-app-capable" content="yes">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            text-align: center;
+            background-color: #121212; /* 目に優しいダークモード */
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        h1 { font-size: 1.5rem; margin-bottom: 30px; color: #bb86fc; }
+        .btn {
+            width: 180px;
+            height: 180px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #03dac6, #6200ee);
+            color: white;
+            border: none;
+            border-radius: 50%; /* 丸いボタン */
+            cursor: pointer;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+            transition: transform 0.1s, box-shadow 0.1s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.5);
+        }
+        #status { margin-top: 20px; font-size: 1rem; color: #03dac6; height: 24px; }
+    </style>
+</head>
+<body>
 
+    <h1>タイムスタンプ記録</h1>
+    <button class="btn" id="click-btn">ポチッと記録</button>
+    <div id="status"></div>
+
+    <script>
+        // ★★★ 下のURLをあなたのGASのURLに書き換えてください ★★★
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbwY6lScySxGeL-V1zy_E936j1kjz_IG9F7ZJCvhGeXekIZKa0X7rlXeyyMQX1Knq63AIQ/exec";
+
+        const btn = document.getElementById('click-btn');
+        const statusDiv = document.getElementById('status');
+
+        btn.addEventListener('click', async () => {
+            statusDiv.innerText = "記録中...";
+            btn.disabled = true;
+
+            try {
+                // GASにデータを送信（文字化け対策でURLエンコードして送信）
+                await fetch(GAS_URL, {
+                    method: "POST",
+                    mode: "no-cors",
+                    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                    body: "data=click"
+                });
+                
+                statusDiv.innerText = "⏱️ スプレッドシートに記録しました！";
+                setTimeout(() => { statusDiv.innerText = ""; }, 3000);
+            } catch (error) {
+                statusDiv.innerText = "エラーが発生しました";
+                console.error(error);
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
